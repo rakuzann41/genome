@@ -1,4 +1,6 @@
 "use client";
+import { useI18n } from "@/components/locale-provider";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { api, type Job, variantLabel } from "@/lib/api";
@@ -10,6 +12,7 @@ import { ResultAssistant } from "./result-assistant";
 import { frequencySummary } from "@/lib/gnomad";
 
 export function JobStatus({ id }: { id: string }) {
+  const { t: tr, localeTag } = useI18n();
   const [job, setJob] = useState<Job | null>(null);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -79,11 +82,15 @@ export function JobStatus({ id }: { id: string }) {
   if (!job)
     return (
       <section className="job-loading">
-        <h1>{error ? "Не удалось открыть задание" : "Открываем задание"}</h1>
-        <p role={error ? "alert" : "status"}>{error || "Получаем данные…"}</p>
+        <h1>
+          {tr(error ? "Не удалось открыть задание" : "Открываем задание")}
+        </h1>
+        <p role={error ? "alert" : "status"}>
+          {tr(error || "Получаем данные…")}
+        </p>
         {error && (
           <button className="button" onClick={() => setAttempt((n) => n + 1)}>
-            Повторить загрузку
+            {tr("Повторить загрузку")}
           </button>
         )}
       </section>
@@ -98,20 +105,20 @@ export function JobStatus({ id }: { id: string }) {
   return (
     <>
       <Link className="back-link" href="/lab">
-        В лабораторию
+        {tr("В лабораторию")}
       </Link>
       <div className="job-heading">
-        <h1>{record ? "Результаты анализа" : "Задание сохранено"}</h1>
-        <p role="status">{names[job.status]}</p>
+        <h1>{tr(record ? "Результаты анализа" : "Задание сохранено")}</h1>
+        <p role="status">{tr(names[job.status])}</p>
       </div>
       {error && (
         <div className="error-message" role="alert">
-          <p>{error}</p>
+          <p>{tr(error)}</p>
           <button
             className="inline-link"
             onClick={() => setAttempt((n) => n + 1)}
           >
-            Повторить загрузку
+            {tr("Повторить загрузку")}
           </button>
         </div>
       )}
@@ -123,35 +130,39 @@ export function JobStatus({ id }: { id: string }) {
         }
         job={job}
       />
-      <p className="result-details-intro">Подробности исследования</p>
+      <p className="result-details-intro">{tr("Подробности исследования")}</p>
       <details className="result-disclosure" data-provider="gnomad">
         <summary>
           <span>
-            Частота варианта в популяционных данных<small>gnomAD</small>
+            {tr("Частота варианта в популяционных данных")}
+            <small>gnomAD</small>
           </span>
-          <span>{frequencySummary(job).title}</span>
+          <span>{tr(frequencySummary(job, localeTag).title)}</span>
         </summary>
         <GnomadResults job={job} onRetry={() => void retryGnomad()} />
       </details>
       <details className="result-disclosure" data-provider="clinvar">
         <summary>
           <span>
-            Связь варианта с заболеваниями<small>ClinVar</small>
+            {tr("Связь варианта с заболеваниями")}
+            <small>ClinVar</small>
           </span>
           <span>
-            {job.clinvar_status === "found"
-              ? new Set(
-                  job.clinvar?.records.flatMap((r) =>
-                    r.classifications.map((c) => c.kind),
-                  ) ?? [],
-                ).size
-                ? `Категорий оценки: ${new Set(job.clinvar?.records.flatMap((r) => r.classifications.map((c) => c.kind)) ?? []).size}`
-                : "Классификация не указана"
-              : job.clinvar_status === "not_found"
-                ? "Запись не найдена"
-                : job.clinvar_status === "failed"
-                  ? "Запрос требует повтора"
-                  : "Сведения загружаются"}
+            {tr(
+              job.clinvar_status === "found"
+                ? new Set(
+                    job.clinvar?.records.flatMap((r) =>
+                      r.classifications.map((c) => c.kind),
+                    ) ?? [],
+                  ).size
+                  ? `Категорий оценки: ${new Set(job.clinvar?.records.flatMap((r) => r.classifications.map((c) => c.kind)) ?? []).size}`
+                  : "Классификация не указана"
+                : job.clinvar_status === "not_found"
+                  ? "Запись не найдена"
+                  : job.clinvar_status === "failed"
+                    ? "Запрос требует повтора"
+                    : "Сведения загружаются",
+            )}
           </span>
         </summary>
         <ClinvarResults job={job} onRetry={() => void retryClinvar()} />
@@ -164,14 +175,17 @@ export function JobStatus({ id }: { id: string }) {
         >
           <summary>
             <span>
-              Предсказанное изменение активности генов<small>AlphaGenome</small>
+              {tr("Предсказанное изменение активности генов")}
+              <small>AlphaGenome</small>
             </span>
             <span>
-              {job.predictions
-                ? `Сравнение типов клеток: ${job.predictions.conditions.length}`
-                : job.science_status === "failed"
-                  ? "Запрос требует повтора"
-                  : "Анализ выполняется"}
+              {tr(
+                job.predictions
+                  ? `Сравнение типов клеток: ${job.predictions.conditions.length}`
+                  : job.science_status === "failed"
+                    ? "Запрос требует повтора"
+                    : "Анализ выполняется",
+              )}
             </span>
           </summary>
           <PredictionResults
@@ -188,50 +202,57 @@ export function JobStatus({ id }: { id: string }) {
       >
         <summary>
           <span>
-            Расположение варианта и его последствия
+            {tr("Расположение варианта и его последствия")}
             <small>Ensembl VEP</small>
           </span>
           <span>
-            {record
-              ? ((
-                  {
-                    missense_variant: "Замена аминокислоты",
-                    synonymous_variant: "Синонимичная замена",
-                    intron_variant: "Участок внутри гена",
-                    intergenic_variant: "Участок между генами",
-                    splice_acceptor_variant: "Участок сплайсинга",
-                    splice_donor_variant: "Участок сплайсинга",
-                  } as Record<string, string>
-                )[record.most_severe_consequence] ??
-                "Последствие описано в подробностях")
-              : names[job.status]}
+            {tr(
+              record
+                ? ((
+                    {
+                      missense_variant: "Замена аминокислоты",
+                      synonymous_variant: "Синонимичная замена",
+                      intron_variant: "Участок внутри гена",
+                      intergenic_variant: "Участок между генами",
+                      splice_acceptor_variant: "Участок сплайсинга",
+                      splice_donor_variant: "Участок сплайсинга",
+                    } as Record<string, string>
+                  )[record.most_severe_consequence] ??
+                    "Последствие описано в подробностях")
+                : names[job.status],
+            )}
           </span>
         </summary>
         <div className="job-grid">
           <section className="job-details">
-            <h2>Выбранный вариант</h2>
-            <p className="variant-display">{variantLabel(job.variant)}</p>
+            <h2>{tr("Выбранный вариант")}</h2>
+            <p className="variant-display">{tr(variantLabel(job.variant))}</p>
             <dl>
               <div>
-                <dt>Сборка</dt>
+                <dt>{tr("Сборка")}</dt>
                 <dd>GRCh38</dd>
               </div>
               <div>
-                <dt>Эталонный аллель REF</dt>
+                <dt>{tr("Эталонный аллель REF")}</dt>
                 <dd>
-                  {job.reference_checked
-                    ? "Проверен по Ensembl"
-                    : "Ещё не подтверждён"}
+                  {tr(
+                    job.reference_checked
+                      ? "Проверен по Ensembl"
+                      : "Ещё не подтверждён",
+                  )}
                 </dd>
               </div>
               <div>
-                <dt>Создано</dt>
-                <dd>{new Date(job.created_at).toLocaleString("ru-RU")}</dd>
+                <dt>{tr("Создано")}</dt>
+                <dd>
+                  {tr(new Date(job.created_at).toLocaleString(localeTag))}
+                </dd>
               </div>
             </dl>
             <p className="reference-note">
-              Аннотация VEP описывает расположение варианта и его возможные
-              последствия для транскриптов.
+              {tr(
+                "Аннотация VEP описывает расположение варианта и его возможные последствия для транскриптов.",
+              )}
             </p>
           </section>
           <section className="job-stages">
@@ -239,11 +260,12 @@ export function JobStatus({ id }: { id: string }) {
             {record ? (
               <>
                 <p className="variant-display">
-                  {record.most_severe_consequence.replaceAll("_", " ")}
+                  {tr(record.most_severe_consequence.replaceAll("_", " "))}
                 </p>
                 <p>
-                  Наиболее серьёзное аннотированное последствие среди
-                  транскриптов.
+                  {tr(
+                    "Наиболее серьёзное аннотированное последствие среди транскриптов.",
+                  )}
                 </p>
                 <a
                   className="inline-link"
@@ -251,22 +273,23 @@ export function JobStatus({ id }: { id: string }) {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Источник и метод
+                  {tr("Источник и метод")}
                 </a>
               </>
             ) : job.status === "failed" ? (
               <>
                 <p className="error-message" role="alert">
-                  {job.error}
+                  {tr(job.error)}
                 </p>
                 <button className="button" onClick={() => void retry()}>
-                  Повторить анализ
+                  {tr("Повторить анализ")}
                 </button>
               </>
             ) : (
               <p>
-                Задание выполняется на сервере. Вы можете оставить страницу
-                открытой или вернуться позже.
+                {tr(
+                  "Задание выполняется на сервере. Вы можете оставить страницу открытой или вернуться позже.",
+                )}
               </p>
             )}
           </section>
@@ -275,35 +298,35 @@ export function JobStatus({ id }: { id: string }) {
           <section style={{ marginTop: 40 }}>
             <details className="transcript-details">
               <summary>
-                Последствия для транскриптов (
-                {record.transcript_consequences?.length || 0})
+                {tr("Последствия для транскриптов (")}
+                {tr(record.transcript_consequences?.length || 0)})
               </summary>
               {record.transcript_consequences?.length ? (
                 <div className="table-scroll">
                   <table>
                     <thead>
                       <tr>
-                        <th>Ген</th>
-                        <th>Транскрипт</th>
-                        <th>Последствия</th>
+                        <th>{tr("Ген")}</th>
+                        <th>{tr("Транскрипт")}</th>
+                        <th>{tr("Последствия")}</th>
                         <th>Impact VEP</th>
                       </tr>
                     </thead>
                     <tbody>
                       {record.transcript_consequences.map((t) => (
                         <tr key={t.transcript_id}>
-                          <td>{t.gene_symbol || t.gene_id}</td>
+                          <td>{tr(t.gene_symbol || t.gene_id)}</td>
                           <td>
                             <a
                               href={`https://www.ensembl.org/Homo_sapiens/Transcript/Summary?t=${encodeURIComponent(t.transcript_id)}`}
                               target="_blank"
                               rel="noreferrer"
                             >
-                              {t.transcript_id}
+                              {tr(t.transcript_id)}
                             </a>
                           </td>
-                          <td>{t.consequence_terms.join(", ")}</td>
-                          <td>{t.impact}</td>
+                          <td>{tr(t.consequence_terms.join(", "))}</td>
+                          <td>{tr(t.impact)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -311,8 +334,9 @@ export function JobStatus({ id }: { id: string }) {
                 </div>
               ) : (
                 <p>
-                  Перекрывающихся транскриптов не найдено. Вариант может
-                  находиться между генами.
+                  {tr(
+                    "Перекрывающихся транскриптов не найдено. Вариант может находиться между генами.",
+                  )}
                 </p>
               )}
             </details>
@@ -320,7 +344,9 @@ export function JobStatus({ id }: { id: string }) {
         )}
       </details>
       <p className="retention-note">
-        Задание доступно 24 часа. Сохраните адрес страницы, чтобы вернуться.
+        {tr(
+          "Задание доступно 24 часа. Сохраните адрес страницы, чтобы вернуться.",
+        )}
       </p>
     </>
   );

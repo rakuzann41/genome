@@ -1,4 +1,6 @@
 "use client";
+import { useI18n } from "@/components/locale-provider";
+
 import { variantLabel, type Job } from "@/lib/api";
 import { AnalysisDna } from "./analysis-dna";
 
@@ -18,6 +20,7 @@ export function PredictionResults({
   job: Job;
   onRetry: () => void;
 }) {
+  const { t: tr, localeTag } = useI18n();
   const data = job.predictions;
   const sharedMax = Math.max(
     0.000001,
@@ -28,83 +31,96 @@ export function PredictionResults({
     <section className="prediction-section" aria-labelledby="prediction-title">
       {data && (
         <div className="result-meaning">
-          <h2>Сводка анализа</h2>
+          <h2>{tr("Сводка анализа")}</h2>
           <p>
-            Сравнение предсказанного RNA-seq сигнала для референсной (REF) и
-            альтернативной (ALT) последовательностей ДНК.
+            {tr(
+              "Сравнение предсказанного RNA-seq сигнала для референсной (REF) и альтернативной (ALT) последовательностей ДНК.",
+            )}
           </p>
           <dl className="report-facts">
             <div>
-              <dt>Исследуемый вариант</dt>
+              <dt>{tr("Исследуемый вариант")}</dt>
               <dd>
-                {variantLabel(job.variant)} · {data.assembly}
+                {tr(variantLabel(job.variant))} · {tr(data.assembly)}
               </dd>
               <dd className="report-detail">
-                REF и ALT получены из загруженного VCF.
+                {tr("REF и ALT получены из загруженного VCF.")}
               </dd>
             </div>
             <div>
-              <dt>Метод</dt>
+              <dt>{tr("Метод")}</dt>
               <dd>
-                {data.model} · {data.output.replace("_", "-")} ·{" "}
-                {data.conditions.length} клеточных условия
+                {tr(data.model)} · {tr(data.output.replace("_", "-"))} ·
+                {tr(" ")}
+                {tr(data.conditions.length)} {tr(" клеточных условия")}
               </dd>
               <dd className="report-detail">
-                Окно{" "}
-                {(data.end_0based - data.start_0based).toLocaleString("ru-RU")}{" "}
-                нуклеотидов; сравнение одного канала для REF и ALT в каждом
-                условии.
+                {tr("Окно")}
+                {tr(" ")}
+                {tr(
+                  (data.end_0based - data.start_0based).toLocaleString(
+                    localeTag,
+                  ),
+                )}
+                {tr(" ")}
+                {tr(
+                  "нуклеотидов; сравнение одного канала для REF и ALT в каждом условии.",
+                )}
               </dd>
             </div>
           </dl>
           <div
             className="table-scroll report-table-scroll"
             role="region"
-            aria-label="Количественные показатели RNA-seq"
+            aria-label={tr("Количественные показатели RNA-seq")}
             tabIndex={0}
           >
             <table className="report-table">
-              <caption>Количественные показатели</caption>
+              <caption>{tr("Количественные показатели")}</caption>
               <thead>
                 <tr>
-                  <th scope="col">Клеточное условие</th>
-                  <th scope="col">Макс. |ALT − REF|</th>
-                  <th scope="col">Среднее ALT − REF</th>
+                  <th scope="col">{tr("Клеточное условие")}</th>
+                  <th scope="col">{tr("Макс. |ALT − REF|")}</th>
+                  <th scope="col">{tr("Среднее ALT − REF")}</th>
                 </tr>
               </thead>
               <tbody>
                 {data.conditions.map((c) => (
                   <tr key={c.condition}>
-                    <th scope="row">{conditionName(c.condition, c.name)}</th>
+                    <th scope="row">
+                      {tr(conditionName(c.condition, c.name))}
+                    </th>
                     <td className="numeric">
-                      {c.max_abs_delta.toPrecision(4)}
+                      {tr(c.max_abs_delta.toPrecision(4))}
                     </td>
-                    <td className="numeric">{c.mean_delta.toPrecision(4)}</td>
+                    <td className="numeric">
+                      {tr(c.mean_delta.toPrecision(4))}
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           <p className="report-detail">
-            Значения в единицах модельного сигнала, рассчитаны на исходном
-            разрешении.
+            {tr(
+              "Значения в единицах модельного сигнала, рассчитаны на исходном разрешении.",
+            )}
           </p>
           <div className="report-interpretation">
             <div>
-              <h3>Интерпретация</h3>
+              <h3>{tr("Интерпретация")}</h3>
               <p>
-                Показатели описывают величину и направление изменения
-                предсказанного RNA-seq сигнала. Близкие линии REF и ALT
-                соответствуют сходным предсказаниям в выбранном канале.
+                {tr(
+                  "Показатели описывают величину и направление изменения предсказанного RNA-seq сигнала. Близкие линии REF и ALT соответствуют сходным предсказаниям в выбранном канале.",
+                )}
               </p>
             </div>
             <div>
-              <h3>Клеточный контекст</h3>
+              <h3>{tr("Клеточный контекст")}</h3>
               <p>
-                Каждое клеточное условие представлено отдельным профилем.
-                Сопоставление профилей помогает исследовать, как одна замена
-                отражается на предсказанной активности РНК в разных типах
-                клеток.
+                {tr(
+                  "Каждое клеточное условие представлено отдельным профилем. Сопоставление профилей помогает исследовать, как одна замена отражается на предсказанной активности РНК в разных типах клеток.",
+                )}
               </p>
             </div>
           </div>
@@ -112,8 +128,8 @@ export function PredictionResults({
       )}
       <div className="prediction-heading">
         <div>
-          <h2 id="prediction-title">Исходная и изменённая ДНК</h2>
-          <p>Модельный RNA-seq сигнал · AlphaGenome 2</p>
+          <h2 id="prediction-title">{tr("Исходная и изменённая ДНК")}</h2>
+          <p>{tr("Модельный RNA-seq сигнал · AlphaGenome 2")}</p>
         </div>
       </div>
       {!data &&
@@ -133,25 +149,31 @@ export function PredictionResults({
         )}
       {job.science_status === "failed" && (
         <div className="error-message">
-          <p>{job.science_error}</p>
+          <p>{tr(job.science_error)}</p>
           <button className="inline-link" onClick={onRetry}>
-            Повторить анализ
+            {tr("Повторить анализ")}
           </button>
         </div>
       )}
       {data && (
         <>
           <div className="plot-legend">
-            <span className="ref-key">Исходная последовательность (REF)</span>
+            <span className="ref-key">
+              {tr("Исходная последовательность (REF)")}
+            </span>
             <span className="alt-key">
-              Изменённая последовательность (ALT, пунктир)
+              {tr("Изменённая последовательность (ALT, пунктир)")}
             </span>
           </div>
           <p className="plot-note">
-            {data.assembly}: {data.start_0based + 1}–{data.end_0based}. Обе
-            линии на одинаковых координатах и шкале. Показан выбранный канал
-            RNA-seq, усреднение внутри {data.conditions[0]?.reference.length}{" "}
-            геномных интервалов.
+            {tr(data.assembly)}: {tr(data.start_0based + 1)}–
+            {tr(data.end_0based)}
+            {tr(
+              ". Обе линии на одинаковых координатах и шкале. Показан выбранный канал RNA-seq, усреднение внутри ",
+            )}
+            {tr(data.conditions[0]?.reference.length)}
+            {tr(" ")}
+            {tr("геномных интервалов.")}
           </p>
           {data.conditions.map((c) => {
             const max = sharedMax;
@@ -170,16 +192,17 @@ export function PredictionResults({
             return (
               <figure className="prediction-plot" key={c.condition}>
                 <figcaption>
-                  <h3>{conditionName(c.condition, c.name)}</h3>
+                  <h3>{tr(conditionName(c.condition, c.name))}</h3>
                   <p>
-                    {c.condition} · {c.metadata.imputation_mode || c.mode} ·
-                    strand: {c.metadata.strand || "см. метаданные"}
+                    {tr(c.condition)} ·{" "}
+                    {tr(c.metadata.imputation_mode || c.mode)} · strand:{" "}
+                    {tr(c.metadata.strand || "см. метаданные")}
                   </p>
                 </figcaption>
                 <svg
                   viewBox="0 0 900 280"
                   role="img"
-                  aria-label={`REF и ALT RNA-seq в ${c.name}`}
+                  aria-label={tr(`REF и ALT RNA-seq в ${c.name}`)}
                 >
                   <line
                     className="plot-axis"
@@ -196,10 +219,10 @@ export function PredictionResults({
                     y2="230"
                   />
                   <text className="plot-label" x={marker + 6} y="25">
-                    Вариант
+                    {tr("Вариант")}
                   </text>
                   <text className="plot-label" x="8" y="45">
-                    {max.toPrecision(3)}
+                    {tr(max.toPrecision(3))}
                   </text>
                   <text className="plot-label" x="36" y="232">
                     0
@@ -207,23 +230,22 @@ export function PredictionResults({
                   <path className="plot-ref" d={path(c.reference)} />
                   <path className="plot-alt" d={path(c.alternate)} />
                   <text className="plot-label" x="60" y="265">
-                    {data.start_0based + 1}
+                    {tr(data.start_0based + 1)}
                   </text>
                   <text className="plot-label" textAnchor="end" x="860" y="265">
-                    {data.end_0based}
+                    {tr(data.end_0based)}
                   </text>
                 </svg>
                 <div className="difference-track">
                   <p className="plot-note">
-                    Разница ALT − REF по усреднённым интервалам. Отдельная
-                    увеличенная шкала, чтобы видеть небольшие изменения.
-                    Усреднение сглаживает пики: они могут быть ниже максимума на
-                    исходном разрешении.
+                    {tr(
+                      "Разница ALT − REF по усреднённым интервалам. Отдельная увеличенная шкала, чтобы видеть небольшие изменения. Усреднение сглаживает пики: они могут быть ниже максимума на исходном разрешении.",
+                    )}
                   </p>
                   <svg
                     viewBox="0 0 900 150"
                     role="img"
-                    aria-label={`Разница ALT минус REF в ${c.name}`}
+                    aria-label={tr(`Разница ALT минус REF в ${c.name}`)}
                   >
                     <line
                       className="plot-axis"
@@ -240,7 +262,7 @@ export function PredictionResults({
                       return (
                         <>
                           <text className="plot-label" x="8" y="20">
-                            ±{peak.toPrecision(2)}
+                            ±{tr(peak.toPrecision(2))}
                           </text>
                           <path
                             className="plot-ref"
@@ -257,24 +279,31 @@ export function PredictionResults({
                   </svg>
                 </div>
                 <p className="plot-note">
-                  Макс. |ALT − REF| на исходном разрешении:{" "}
-                  {c.max_abs_delta.toPrecision(4)}. Средняя разница:{" "}
-                  {c.mean_delta.toPrecision(4)}.
+                  {tr("Макс. |ALT − REF| на исходном разрешении:")}
+                  {tr(" ")}
+                  {tr(c.max_abs_delta.toPrecision(4))}
+                  {tr(". Средняя разница:")}
+                  {tr(" ")}
+                  {tr(c.mean_delta.toPrecision(4))}.
                 </p>
                 <details>
-                  <summary>Метаданные канала и модель</summary>
+                  <summary>{tr("Метаданные канала и модель")}</summary>
                   <p className="plot-note">
-                    {data.model} / SDK {data.sdk}. Разрешение исходного трека:{" "}
-                    {c.native_resolution} bp. Тип канала: {c.mode}.
+                    {tr(data.model)} / SDK {tr(data.sdk)}
+                    {tr(". Разрешение исходного трека:")}
+                    {tr(" ")}
+                    {tr(c.native_resolution)} {tr(" bp. Тип канала: ")}
+                    {tr(c.mode)}.
                   </p>
-                  <pre>{JSON.stringify(c.metadata, null, 2)}</pre>
+                  <pre>{tr(JSON.stringify(c.metadata, null, 2))}</pre>
                 </details>
               </figure>
             );
           })}
           <p className="plot-note">
-            Метаданные каждого канала содержат сведения о клеточном условии,
-            разрешении и нормализации сигнала.
+            {tr(
+              "Метаданные каждого канала содержат сведения о клеточном условии, разрешении и нормализации сигнала.",
+            )}
           </p>
         </>
       )}

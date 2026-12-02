@@ -1,4 +1,6 @@
 "use client";
+import { useI18n } from "@/components/locale-provider";
+
 import type { Job } from "@/lib/api";
 import { classificationCopy, conditionLabel } from "@/lib/clinvar-terms";
 const reviews: Record<string, string> = {
@@ -20,14 +22,15 @@ export function ClinvarResults({
   job: Job;
   onRetry: () => void;
 }) {
+  const { t: tr } = useI18n();
   if (!job.clinvar_status || job.status === "failed") return null;
   const data = job.clinvar;
   return (
     <section className="clinvar-section" aria-labelledby="clinvar-title">
       <div className="prediction-heading">
         <div>
-          <h2 id="clinvar-title">ClinVar: сведения о варианте</h2>
-          <p>Что известно о выбранной замене · NCBI</p>
+          <h2 id="clinvar-title">{tr("ClinVar: сведения о варианте")}</h2>
+          <p>{tr("Что известно о выбранной замене · NCBI")}</p>
         </div>
         <a
           className="inline-link"
@@ -35,27 +38,31 @@ export function ClinvarResults({
           target="_blank"
           rel="noreferrer"
         >
-          О базе ClinVar
+          {tr("О базе ClinVar")}
         </a>
       </div>
       {["pending", "fetching"].includes(job.clinvar_status) && (
         <p role="status">
-          {job.status === "completed"
-            ? "Получаем сведения ClinVar…"
-            : "Поиск ClinVar начнётся после проверки варианта по GRCh38."}
+          {tr(
+            job.status === "completed"
+              ? "Получаем сведения ClinVar…"
+              : "Поиск ClinVar начнётся после проверки варианта по GRCh38.",
+          )}
         </p>
       )}
       {job.clinvar_status === "failed" && (
         <div className="error-message" role="alert">
-          <p>{job.clinvar_error}</p>
+          <p>{tr(job.clinvar_error)}</p>
           <button className="inline-link" onClick={onRetry}>
-            Повторить запрос ClinVar
+            {tr("Повторить запрос ClinVar")}
           </button>
         </div>
       )}
       {job.clinvar_status === "not_found" && (
         <p>
-          Для точной замены REF → ALT в сборке GRCh38 запись ClinVar не найдена.
+          {tr(
+            "Для точной замены REF → ALT в сборке GRCh38 запись ClinVar не найдена.",
+          )}
         </p>
       )}
       {job.clinvar_status === "found" &&
@@ -64,86 +71,97 @@ export function ClinvarResults({
           return (
             <article key={record.id} className="clinvar-record">
               <div className="clinvar-record-heading">
-                <h3>{gene ? `Ген ${gene}` : "Запись варианта"}</h3>
+                <h3>{tr(gene ? `Ген ${gene}` : "Запись варианта")}</h3>
                 <a
                   className="inline-link"
                   href={record.url}
                   target="_blank"
                   rel="noreferrer"
                 >
-                  {record.accession} ↗
+                  {tr(record.accession)} ↗
                 </a>
               </div>
               {record.classifications.length > 1 && (
                 <p className="clinvar-context-note">
-                  Один вариант рассматривается в нескольких контекстах. Смысл
-                  каждой оценки приведён ниже.
+                  {tr(
+                    "Один вариант рассматривается в нескольких контекстах. Смысл каждой оценки приведён ниже.",
+                  )}
                 </p>
               )}
               {record.classifications.length === 0 && (
                 <p>
-                  Запись найдена; классификация в сводке ClinVar не
-                  представлена.
+                  {tr(
+                    "Запись найдена; классификация в сводке ClinVar не представлена.",
+                  )}
                 </p>
               )}
               {record.classifications.map((c) => {
                 const copy = classificationCopy(c.kind, c.description);
                 return (
                   <div key={c.kind} className="clinvar-classification">
-                    <h4>{copy.title}</h4>
+                    <h4>{tr(copy.title)}</h4>
                     <div className="clinvar-assessment">
-                      <p className="clinvar-description">{copy.value}</p>
-                      <p className="clinvar-meaning">{copy.explanation}</p>
+                      <p className="clinvar-description">{tr(copy.value)}</p>
+                      <p className="clinvar-meaning">{tr(copy.explanation)}</p>
                       {c.conditions.length > 0 && (
                         <p className="clinvar-condition-preview">
-                          В записи: {conditionLabel(c.conditions[0])}
-                          {c.conditions.length > 1
-                            ? ` и ещё ${c.conditions.length - 1}`
-                            : ""}
+                          {tr("В записи: ")}
+                          {tr(conditionLabel(c.conditions[0]))}
+                          {tr(
+                            c.conditions.length > 1
+                              ? ` и ещё ${c.conditions.length - 1}`
+                              : "",
+                          )}
                           .
                         </p>
                       )}
                       <details className="clinvar-details">
                         <summary>
-                          Доказательства и связанные состояния
-                          {c.conditions.length > 0
-                            ? ` (${c.conditions.length})`
-                            : ""}
+                          {tr("Доказательства и связанные состояния")}
+                          {tr(
+                            c.conditions.length > 0
+                              ? ` (${c.conditions.length})`
+                              : "",
+                          )}
                         </summary>
                         <dl className="clinvar-facts">
                           <div>
-                            <dt>Кто оценивал</dt>
+                            <dt>{tr("Кто оценивал")}</dt>
                             <dd>
-                              {c.review_status
-                                ? reviews[c.review_status] || c.review_status
-                                : "Не указано в сводке"}
+                              {tr(
+                                c.review_status
+                                  ? reviews[c.review_status] || c.review_status
+                                  : "Не указано в сводке",
+                              )}
                             </dd>
                           </div>
                           <div>
-                            <dt>Последняя оценка</dt>
+                            <dt>{tr("Последняя оценка")}</dt>
                             <dd>
-                              {c.last_evaluated
-                                ? c.last_evaluated
-                                    .slice(0, 10)
-                                    .replaceAll("/", "-")
-                                : "Дата не указана"}
+                              {tr(
+                                c.last_evaluated
+                                  ? c.last_evaluated
+                                      .slice(0, 10)
+                                      .replaceAll("/", "-")
+                                  : "Дата не указана",
+                              )}
                             </dd>
                           </div>
                         </dl>
                         {c.conditions.length > 0 && (
                           <div className="clinvar-conditions">
                             <p>
-                              Состояния, перечисленные в этой категории записи
-                              ClinVar
+                              {tr(
+                                "Состояния, перечисленные в этой категории записи ClinVar",
+                              )}
                             </p>
                             <ul>
                               {c.conditions.map((original, i) => (
                                 <li key={i}>
-                                  {conditionLabel(original)}
+                                  {tr(conditionLabel(original))}
                                   {conditionLabel(original) !== original && (
                                     <span className="clinvar-source-term">
-                                      {" "}
-                                      — {original}
+                                      {tr(" ")}— {tr(original)}
                                     </span>
                                   )}
                                 </li>
@@ -152,8 +170,11 @@ export function ClinvarResults({
                           </div>
                         )}
                         <p className="clinvar-original">
-                          Исходная оценка: {c.description}. Статус проверки:{" "}
-                          {c.review_status || "не указан"}.
+                          {tr("Исходная оценка: ")}
+                          {tr(c.description)}
+                          {tr(". Статус проверки:")}
+                          {tr(" ")}
+                          {tr(c.review_status || "не указан")}.
                         </p>
                       </details>
                     </div>
@@ -161,13 +182,18 @@ export function ClinvarResults({
                 );
               })}
               <details className="clinvar-provenance">
-                <summary>Обозначение варианта и источник</summary>
-                <p>{record.title}</p>
-                <p>Точное сопоставление: {data.query_spdi}.</p>
+                <summary>{tr("Обозначение варианта и источник")}</summary>
+                <p>{tr(record.title)}</p>
                 <p>
-                  Данные получены:{" "}
-                  {data.retrieved_at.slice(0, 19).replace("T", " ")} UTC ·{" "}
-                  {data.source}.
+                  {tr("Точное сопоставление: ")}
+                  {tr(data.query_spdi)}.
+                </p>
+                <p>
+                  {tr("Данные получены:")}
+                  {tr(" ")}
+                  {tr(data.retrieved_at.slice(0, 19).replace("T", " "))} UTC ·
+                  {tr(" ")}
+                  {tr(data.source)}.
                 </p>
                 <a
                   className="inline-link"
@@ -175,7 +201,7 @@ export function ClinvarResults({
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Открыть полную запись NCBI ClinVar
+                  {tr("Открыть полную запись NCBI ClinVar")}
                 </a>
                 <p>
                   <a
@@ -184,7 +210,7 @@ export function ClinvarResults({
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Как ClinVar определяет категории оценки
+                    {tr("Как ClinVar определяет категории оценки")}
                   </a>
                 </p>
               </details>

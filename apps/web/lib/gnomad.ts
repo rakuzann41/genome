@@ -1,12 +1,15 @@
 import type { Job, GnomadSample } from "./api";
 export const sampleName = (kind: string) =>
   kind === "exome" ? "Экзомы — кодирующие участки" : "Полные геномы";
-export function frequency(af: number) {
+export function frequency(af: number, locale = "ru-RU") {
   if (af === 0) return "0%";
   if (af * 100 < 0.000001) return `${(af * 100).toExponential(2)}%`;
-  return `${new Intl.NumberFormat("ru-RU", { maximumSignificantDigits: 4 }).format(af * 100)}%`;
+  return `${new Intl.NumberFormat(locale, { maximumSignificantDigits: 4 }).format(af * 100)}%`;
 }
-export function frequencySummary(job: Pick<Job, "gnomad_status" | "gnomad">) {
+export function frequencySummary(
+  job: Pick<Job, "gnomad_status" | "gnomad">,
+  locale = "ru-RU",
+) {
   if (!job.gnomad_status || ["pending", "fetching"].includes(job.gnomad_status))
     return {
       title: "Частота загружается",
@@ -41,7 +44,7 @@ export function frequencySummary(job: Pick<Job, "gnomad_status" | "gnomad">) {
     if (zero)
       return {
         title: "ALT не наблюдался после фильтрации",
-        detail: `0 копий ALT среди ${zero.an.toLocaleString("ru-RU")} проверенных копий · ${sampleName(zero.kind)}.`,
+        detail: `0 копий ALT среди ${zero.an.toLocaleString(locale)} проверенных копий · ${sampleName(zero.kind)}.`,
       };
     return {
       title: "Частота требует проверки",
@@ -54,8 +57,8 @@ export function frequencySummary(job: Pick<Job, "gnomad_status" | "gnomad">) {
     title:
       selected.ac === 0
         ? "ALT не наблюдался в выборке"
-        : `${frequency(selected.af!)} · ${selected.af! < 0.001 ? "редкий в этой выборке" : "частота в выборке"}`,
-    detail: `Копии ALT: ${selected.ac.toLocaleString("ru-RU")} из ${selected.an.toLocaleString("ru-RU")} проверенных копий · ${sampleName(selected.kind)}.`,
+        : `${frequency(selected.af!, locale)} · ${selected.af! < 0.001 ? "редкий в этой выборке" : "частота в выборке"}`,
+    detail: `Копии ALT: ${selected.ac.toLocaleString(locale)} из ${selected.an.toLocaleString(locale)} проверенных копий · ${sampleName(selected.kind)}.`,
     selected,
   };
 }

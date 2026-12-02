@@ -1,8 +1,11 @@
 "use client";
+import { useI18n } from "@/components/locale-provider";
+
 import { useState } from "react";
 import { api, type Job } from "@/lib/api";
 import { plainExplanation } from "@/lib/explanation";
 export function ResultAssistant({ job }: { job: Job }) {
+  const { t: tr } = useI18n();
   const [open, setOpen] = useState(false),
     [text, setText] = useState(""),
     [busy, setBusy] = useState(false),
@@ -52,7 +55,7 @@ export function ResultAssistant({ job }: { job: Job }) {
   return (
     <section
       className="result-assistant"
-      aria-label="Ассистент по всему результату"
+      aria-label={tr("Ассистент по всему результату")}
     >
       <div className="assistant-action">
         <button
@@ -60,31 +63,36 @@ export function ResultAssistant({ job }: { job: Job }) {
           disabled={!ready || busy}
           onClick={() => void explain()}
         >
-          {busy ? "Готовим объяснение…" : "Объяснить весь результат"}
+          {tr(busy ? "Готовим объяснение…" : "Объяснить весь результат")}
         </button>
         <p>
-          {ready
-            ? "VEP, ClinVar, gnomAD и AlphaGenome — простым языком."
-            : "Объяснение будет доступно после завершения запросов к источникам."}
+          {tr(
+            ready
+              ? "VEP, ClinVar, gnomAD и AlphaGenome — простым языком."
+              : "Объяснение будет доступно после завершения запросов к источникам.",
+          )}
         </p>
       </div>
       {open && (
-        <aside className="explanation-panel" aria-label="Объяснение результата">
+        <aside
+          className="explanation-panel"
+          aria-label={tr("Объяснение результата")}
+        >
           <div className="prediction-heading">
-            <h3>Объяснение всего результата</h3>
+            <h3>{tr("Объяснение всего результата")}</h3>
             <button className="inline-link" onClick={() => setOpen(false)}>
-              Закрыть
+              {tr("Закрыть")}
             </button>
           </div>
           {busy ? (
             <p role="status">
-              Сопоставляем сохранённые результаты четырёх источников…
+              {tr("Сопоставляем сохранённые результаты четырёх источников…")}
             </p>
           ) : error ? (
             <>
-              <p role="alert">{error}</p>
+              <p role="alert">{tr(error)}</p>
               <button className="inline-link" onClick={() => void explain()}>
-                Повторить
+                {tr("Повторить")}
               </button>
             </>
           ) : (
@@ -97,11 +105,11 @@ export function ResultAssistant({ job }: { job: Job }) {
                     <div key={i}>
                       {headings.has(first.trim().replace(/:$/, "")) ? (
                         <>
-                          <h4>{first.trim().replace(/:$/, "")}</h4>
-                          <p>{rest.join("\n")}</p>
+                          <h4>{tr(first.trim().replace(/:$/, ""))}</h4>
+                          <p>{tr(rest.join("\n"))}</p>
                         </>
                       ) : (
-                        <p>{block}</p>
+                        <p>{tr(block)}</p>
                       )}
                     </div>
                   );
@@ -109,8 +117,9 @@ export function ResultAssistant({ job }: { job: Job }) {
             </div>
           )}
           <p className="plot-note">
-            На основе текущих сохранённых данных VEP, ClinVar, gnomAD и
-            AlphaGenome.
+            {tr(
+              "На основе текущих сохранённых данных VEP, ClinVar, gnomAD и AlphaGenome.",
+            )}
           </p>
         </aside>
       )}

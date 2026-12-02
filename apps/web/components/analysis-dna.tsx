@@ -1,4 +1,6 @@
 "use client";
+import { useI18n } from "@/components/locale-provider";
+
 import dynamic from "next/dynamic";
 import { Pause, Play } from "lucide-react";
 import {
@@ -34,6 +36,7 @@ export function AnalysisDna({
   altBase: string;
   stage: string;
 }) {
+  const { t: tr } = useI18n();
   const [motion, setMotion] = useState(true),
     [failed, setFailed] = useState(false),
     [ready, setReady] = useState(false),
@@ -57,16 +60,16 @@ export function AnalysisDna({
     >
       <div className="analysis-theatre-heading">
         <div>
-          <h2>Исследуем изменение ДНК</h2>
-          <p role="status">{stage}</p>
+          <h2>{tr("Исследуем изменение ДНК")}</h2>
+          <p role="status">{tr(stage)}</p>
         </div>
         <button
           className="analysis-motion-control"
-          aria-label={
+          aria-label={tr(
             motion
               ? "Приостановить анимацию анализа"
-              : "Включить анимацию анализа"
-          }
+              : "Включить анимацию анализа",
+          )}
           aria-pressed={motion}
           onClick={() => {
             setMotion(!motion);
@@ -85,13 +88,14 @@ export function AnalysisDna({
           ) : (
             <Play size={16} aria-hidden="true" />
           )}
-          {motion ? "Приостановить" : "Включить анимацию"}
+          {tr(motion ? "Приостановить" : "Включить анимацию")}
         </button>
       </div>
       {failed && (
         <div className="analysis-motion-note">
-          <span>3D-сцена недоступна</span>. Показана иллюстрация; состояние
-          задания обновляется.{" "}
+          <span>{tr("3D-сцена недоступна")}</span>
+          {tr(". Показана иллюстрация; состояние задания обновляется.")}
+          {tr(" ")}
           <button
             className="inline-link"
             onClick={() => {
@@ -101,7 +105,7 @@ export function AnalysisDna({
               setRetry((n) => n + 1);
             }}
           >
-            Повторить загрузку 3D
+            {tr("Повторить загрузку 3D")}
           </button>
         </div>
       )}
@@ -124,28 +128,29 @@ export function AnalysisDna({
             src="/analysis-dna.webp"
             width="1280"
             height="280"
-            alt="Горизонтальная двойная спираль ДНК"
+            alt={tr("Горизонтальная двойная спираль ДНК")}
           />
         )}
         <div className="dna-scan" aria-hidden="true" />
       </div>
       <div
         className="analysis-sequence"
-        aria-label={`Схема замены ${refBase} на ${altBase}`}
+        aria-label={tr(`Схема замены ${refBase} на ${altBase}`)}
       >
         <span>
-          REF <b>{refBase}</b>
+          REF <b>{tr(refBase)}</b>
         </span>
         <span className="scan-base" aria-hidden="true">
-          <span>{refBase}</span>
-          <span>{altBase}</span>
+          <span>{tr(refBase)}</span>
+          <span>{tr(altBase)}</span>
         </span>
         <span>
-          ALT <b>{altBase}</b>
+          ALT <b>{tr(altBase)}</b>
         </span>
       </div>
       <p className="analysis-animation-note">
-        Анализ варианта {refBase} → {altBase} из загруженного VCF.
+        {tr("Анализ варианта ")}
+        {tr(refBase)} → {tr(altBase)} {tr(" из загруженного VCF.")}
       </p>
     </div>
   );

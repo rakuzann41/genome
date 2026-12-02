@@ -1,22 +1,38 @@
+import { getI18n } from "@/lib/i18n-server";
 import type { Metadata } from "next";
 import "./globals.css";
+import { LocaleProvider } from "@/components/locale-provider";
 
-export const metadata: Metadata = {
-  title: {
-    default: "Genome — пространство для изучения ДНК",
-    template: "%s | Genome",
-  },
-  description:
-    "Лаборатория генетических вариантов. От файла VCF к пониманию работы генома.",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t: tr } = await getI18n();
+  return {
+    title: {
+      default: tr("Genome — пространство для изучения ДНК"),
+      template: "%s | Genome",
+    },
+    description: tr(
+      "Лаборатория генетических вариантов. От файла VCF к пониманию работы генома.",
+    ),
+    robots: { index: false, follow: false },
+  };
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const { t: tr, locale } = await getI18n();
   return (
-    <html lang="ru" data-scroll-behavior="smooth">
+    <html lang={locale} data-scroll-behavior="smooth">
       <head>
+        {locale === "kk" && (
+          <link
+            rel="preload"
+            href="/fonts/manrope-cyrillic-ext.woff2"
+            as="font"
+            type="font/woff2"
+            crossOrigin="anonymous"
+          />
+        )}
         <link
           rel="preload"
           href="/fonts/manrope-cyrillic.woff2"
@@ -33,10 +49,12 @@ export default function RootLayout({
         />
       </head>
       <body>
-        <a className="skip-link" href="#main">
-          К содержимому
-        </a>
-        {children}
+        <LocaleProvider initialLocale={locale}>
+          <a className="skip-link" href="#main">
+            {tr("К содержимому")}
+          </a>
+          {children}
+        </LocaleProvider>
       </body>
     </html>
   );

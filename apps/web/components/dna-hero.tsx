@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/components/locale-provider";
 
 import dynamic from "next/dynamic";
 import {
@@ -30,6 +31,7 @@ class SceneBoundary extends Component<
 }
 
 export function DnaHero() {
+  const { t: tr } = useI18n();
   const container = useRef<HTMLDivElement>(null);
   const [enabled, setEnabled] = useState(false);
   const [visible, setVisible] = useState(true);
@@ -84,7 +86,7 @@ export function DnaHero() {
         src="/dna-poster.webp"
         width="1600"
         height="1000"
-        alt="Диагональная двойная спираль ДНК"
+        alt={tr("Диагональная двойная спираль ДНК")}
         fetchPriority="high"
       />
       {enabled && (
@@ -102,7 +104,9 @@ export function DnaHero() {
         <button
           className="scene-control"
           onClick={() => setPaused(!paused)}
-          aria-label={paused ? "Продолжить вращение" : "Остановить вращение"}
+          aria-label={tr(
+            paused ? "Продолжить вращение" : "Остановить вращение",
+          )}
           aria-pressed={paused}
         >
           {paused ? (
@@ -110,7 +114,7 @@ export function DnaHero() {
           ) : (
             <Pause size={16} aria-hidden="true" />
           )}
-          <span>{paused ? "Продолжить" : "Остановить"}</span>
+          <span>{tr(paused ? "Продолжить" : "Остановить")}</span>
         </button>
       )}
       {!enabled && supported && (
@@ -119,15 +123,15 @@ export function DnaHero() {
           onClick={() => {
             setRetry((value) => value + 1);
           }}
-          aria-label="Включить анимацию ДНК"
+          aria-label={tr("Включить анимацию ДНК")}
         >
           <Play size={16} aria-hidden="true" />
-          <span>Включить анимацию</span>
+          <span>{tr("Включить анимацию")}</span>
         </button>
       )}
       {!supported && (
         <p className="scene-unavailable">
-          3D недоступно в этом браузере. Показана иллюстрация ДНК.
+          {tr("3D недоступно в этом браузере. Показана иллюстрация ДНК.")}
         </p>
       )}
     </div>

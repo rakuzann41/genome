@@ -1,7 +1,11 @@
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { JobStatus } from "@/components/job-status";
-export const metadata = { title: "Задание" };
+import { getI18n } from "@/lib/i18n-server";
+export async function generateMetadata() {
+  const { t } = await getI18n();
+  return { title: t("Задание") };
+}
 export default async function AnalysisPage({
   params,
 }: {
