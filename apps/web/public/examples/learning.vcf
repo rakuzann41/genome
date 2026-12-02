@@ -1,0 +1,5 @@
+##fileformat=VCFv4.2
+##reference=GRCh38
+##source=Public_BRAF_variant_example
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO
+7	140753336	.	A	T	.	PASS	.

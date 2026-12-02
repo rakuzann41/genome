@@ -1,0 +1,23 @@
+{
+  "name": "genome-lab",
+  "private": true,
+  "workspaces": [
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:web": "npm run dev --workspace apps/web",
+    "dev:api": "cargo run --manifest-path services/api/Cargo.toml",
+    "db:start": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/database.ps1 start",
+    "db:stop": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/database.ps1 stop",
+    "build": "npm run build --workspace apps/web",
+    "typecheck": "npm run typecheck --workspace apps/web",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.0",
+    "prettier": "^3.10.1",
+    "puppeteer-core": "^25.19.0",
+    "sharp": "^0.35.5"
+  }
+}
