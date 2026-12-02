@@ -30,3 +30,5 @@
 - **Python и AlphaGenome 2** — сравнение сигнала для исходной и альтернативной последовательностей.
 
 [Научный пайплайн](docs/science-worker.md) · [Ассистент и лимиты](docs/result-assistant.md) · [Заметки о развёртывании](docs/free-deployment.md)
+
+[Запуск и проверка в Docker Desktop](docs/docker.md)
