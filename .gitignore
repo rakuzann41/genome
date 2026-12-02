@@ -23,3 +23,8 @@ playwright-report/
 .hallmark/
 /DESIGN.md
 /AGENTS.md
+.agents/
+**/AGENTS.md
+/docs/landing-revision.md
+/docs/stage-one-*.md
+/docs/superpowers/

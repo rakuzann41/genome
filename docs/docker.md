@@ -5,7 +5,7 @@
 Запустите Docker Desktop и дождитесь запуска Linux Engine. В PowerShell:
 
 ```powershell
-cd C:\Users\User\genome
+cd path\to\genome
 docker version
 docker compose version
 ```
