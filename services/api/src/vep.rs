@@ -27,6 +27,8 @@ async fn analyze(client: &reqwest::Client, variant: &Variant) -> Result<Value, S
             "https://rest.ensembl.org/sequence/region/human/{chromosome}:{}..{}:1",
             variant.position_1based, variant.position_1based
         ))
+        // Ensembl may return FASTA despite Accept; select JSON explicitly in the URL.
+        .query(&[("content-type", "application/json")])
         .header("Accept", "application/json")
         .send()
         .await
