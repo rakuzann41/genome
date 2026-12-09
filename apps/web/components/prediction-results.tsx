@@ -2,7 +2,6 @@
 import { useI18n } from "@/components/locale-provider";
 
 import { variantLabel, type Job } from "@/lib/api";
-import { AnalysisDna } from "./analysis-dna";
 
 function conditionName(id: string, fallback: string) {
   return (
@@ -32,6 +31,21 @@ export function PredictionResults({
       {data && (
         <div className="result-meaning">
           <h2>{tr("Сводка анализа")}</h2>
+          {data.target ? (
+            <p>
+              {tr("РНК-профиль гена")} {data.target.symbol} ·{" "}
+              {data.target.transcript_id}.
+              {tr(
+                " Показатели рассчитаны по экзонам этого транскрипта в пределах окна. Графики показывают окружающий участок на цепи гена.",
+              )}
+            </p>
+          ) : (
+            <p>
+              {tr(
+                "Архивный расчёт по всему участку ДНК. Канал не выбирался по цепи гена; эти показатели нельзя приписывать экспрессии BRAF. Для анализа гена нужен новый расчёт.",
+              )}
+            </p>
+          )}
           <p>
             {tr(
               "Сравнение предсказанного RNA-seq сигнала для референсной (REF) и альтернативной (ALT) последовательностей ДНК.",
@@ -82,6 +96,11 @@ export function PredictionResults({
                   <th scope="col">{tr("Клеточное условие")}</th>
                   <th scope="col">{tr("Макс. |ALT − REF|")}</th>
                   <th scope="col">{tr("Среднее ALT − REF")}</th>
+                  {data.target && (
+                    <th scope="col">
+                      {tr("Изменение суммарного сигнала экзонов")}
+                    </th>
+                  )}
                 </tr>
               </thead>
               <tbody>
@@ -91,11 +110,29 @@ export function PredictionResults({
                       {tr(conditionName(c.condition, c.name))}
                     </th>
                     <td className="numeric">
-                      {tr(c.max_abs_delta.toPrecision(4))}
+                      {tr(
+                        (
+                          c.gene_metrics?.max_abs_delta ?? c.max_abs_delta
+                        ).toPrecision(4),
+                      )}
                     </td>
                     <td className="numeric">
-                      {tr(c.mean_delta.toPrecision(4))}
+                      {tr(
+                        (
+                          c.gene_metrics?.mean_delta ?? c.mean_delta
+                        ).toPrecision(4),
+                      )}
                     </td>
+                    {data.target && (
+                      <td className="numeric">
+                        {c.gene_metrics?.relative_change_percent == null
+                          ? tr("Не определено при нулевом REF")
+                          : `${c.gene_metrics.relative_change_percent.toPrecision(3)} %`}
+                        <br />
+                        {tr("Охвачено экзонных оснований: ")}
+                        {c.gene_metrics?.covered_bases}
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -111,7 +148,7 @@ export function PredictionResults({
               <h3>{tr("Интерпретация")}</h3>
               <p>
                 {tr(
-                  "Показатели описывают величину и направление изменения предсказанного RNA-seq сигнала. Близкие линии REF и ALT соответствуют сходным предсказаниям в выбранном канале.",
+                  "Показатели описывают величину и направление изменения предсказанного RNA-seq сигнала. Близкие линии REF и ALT соответствуют сходным предсказаниям в выбранном канале. Малое изменение РНК не исключает изменения активности белка. Для BRAF V600E онкогенное значение оценивается по опубликованным сведениям.",
                 )}
               </p>
             </div>
@@ -119,7 +156,7 @@ export function PredictionResults({
               <h3>{tr("Клеточный контекст")}</h3>
               <p>
                 {tr(
-                  "Каждое клеточное условие представлено отдельным профилем. Сопоставление профилей помогает исследовать, как одна замена отражается на предсказанной активности РНК в разных типах клеток.",
+                  "Каждое клеточное условие представлено отдельным профилем. Сравнивайте REF и ALT внутри каждого условия. Высоты сигналов разных условий зависят также от протокола RNA-seq.",
                 )}
               </p>
             </div>
@@ -132,21 +169,6 @@ export function PredictionResults({
           <p>{tr("Модельный RNA-seq сигнал · AlphaGenome 2")}</p>
         </div>
       </div>
-      {!data &&
-        (job.science_status === "pending" ||
-          job.science_status === "predicting") && (
-          <AnalysisDna
-            refBase={job.variant.ref}
-            altBase={job.variant.alt}
-            stage={
-              job.status !== "completed"
-                ? "Проверяем REF и получаем аннотацию VEP"
-                : job.science_status === "predicting"
-                  ? "Получаем предсказания AlphaGenome для REF и ALT"
-                  : "Предсказания в очереди"
-            }
-          />
-        )}
       {job.science_status === "failed" && (
         <div className="error-message">
           <p>{tr(job.science_error)}</p>

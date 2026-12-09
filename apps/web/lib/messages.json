@@ -2978,5 +2978,45 @@
     "Проверьте адрес или вернитесь в лабораторию.",
     "Check the address or return to the laboratory.",
     "Мекенжайды тексеріңіз немесе зертханаға оралыңыз."
+  ],
+  [
+    "РНК-профиль гена",
+    "Gene RNA profile",
+    "Геннің РНҚ профилі"
+  ],
+  [
+    " Показатели рассчитаны по экзонам этого транскрипта в пределах окна. Графики показывают окружающий участок на цепи гена.",
+    " Metrics are calculated over this transcript's exons within the window. Plots show the surrounding region on the gene's strand.",
+    " Көрсеткіштер терезе ішіндегі осы транскрипттің экзондары бойынша есептелген. Графиктер ген тізбегіндегі қоршаған аймақты көрсетеді."
+  ],
+  [
+    "Архивный расчёт по всему участку ДНК. Канал не выбирался по цепи гена; эти показатели нельзя приписывать экспрессии BRAF. Для анализа гена нужен новый расчёт.",
+    "Archived calculation across the entire DNA region. The channel was not selected for the gene's strand; these metrics cannot be attributed to BRAF expression. Gene analysis requires a new calculation.",
+    "ДНҚ аймағы бойынша мұрағаттық есеп. Арна ген тізбегіне сәйкес таңдалмаған, сондықтан бұл көрсеткіштерді BRAF экспрессиясына жатқызуға болмайды. Генді талдау үшін жаңа есеп қажет."
+  ],
+  [
+    "Изменение суммарного сигнала экзонов",
+    "Change in summed exon signal",
+    "Экзондардың жиынтық сигналының өзгерісі"
+  ],
+  [
+    "Не определено при нулевом REF",
+    "Undefined when REF is zero",
+    "REF нөлге тең болғанда анықталмайды"
+  ],
+  [
+    "Охвачено экзонных оснований: ",
+    "Exonic bases covered: ",
+    "Қамтылған экзондық негіздер: "
+  ],
+  [
+    "Показатели описывают величину и направление изменения предсказанного RNA-seq сигнала. Близкие линии REF и ALT соответствуют сходным предсказаниям в выбранном канале. Малое изменение РНК не исключает изменения активности белка. Для BRAF V600E онкогенное значение оценивается по опубликованным сведениям.",
+    "The metrics describe the magnitude and direction of predicted RNA-seq signal changes. Similar REF and ALT lines indicate similar predictions in the selected channel. A small RNA change does not exclude a change in protein activity. For BRAF V600E, oncogenic significance is assessed using published evidence.",
+    "Көрсеткіштер болжанған RNA-seq сигналы өзгерісінің шамасы мен бағытын сипаттайды. REF және ALT сызықтарының жақындығы таңдалған арнадағы болжамдардың ұқсастығын білдіреді. РНҚ-ның аз өзгеруі ақуыз белсенділігінің өзгеруін жоққа шығармайды. BRAF V600E онкогендік маңызы жарияланған деректер бойынша бағаланады."
+  ],
+  [
+    "Каждое клеточное условие представлено отдельным профилем. Сравнивайте REF и ALT внутри каждого условия. Высоты сигналов разных условий зависят также от протокола RNA-seq.",
+    "Each cell condition has its own profile. Compare REF and ALT within each condition. Signal heights across conditions also depend on the RNA-seq protocol.",
+    "Әр жасушалық жағдай жеке профильмен көрсетілген. REF пен ALT мәндерін әр жағдайдың ішінде салыстырыңыз. Әртүрлі жағдайлардағы сигнал биіктігі RNA-seq хаттамасына да байланысты."
   ]
 ]

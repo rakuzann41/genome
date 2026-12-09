@@ -33,6 +33,16 @@ for (const reduced of [false, true]) {
       page.getByRole("heading", { name: "Исследуем изменение ДНК" }),
     ).toBeVisible();
     await expect(page.getByLabel("Схема замены A на T")).toBeVisible();
+    await expect(page.locator(".analysis-theatre")).toHaveCount(1);
+    const theatre = await page.locator(".analysis-theatre").boundingBox();
+    const details = await page
+      .locator('[data-provider="gnomad"]')
+      .boundingBox();
+    expect(theatre).not.toBeNull();
+    expect(details).not.toBeNull();
+    expect(theatre!.y).toBeLessThan(details!.y);
+    expect(theatre!.y).toBeLessThan(page.viewportSize()!.height);
+
     if (reduced) {
       await expect(page.locator(".analysis-dna-stage canvas")).toBeVisible();
       await expect(page.locator(".analysis-static-helix")).toHaveCount(0);

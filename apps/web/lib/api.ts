@@ -83,6 +83,13 @@ export type Gnomad = {
   samples: GnomadSample[];
 };
 export type Prediction = {
+  target?: {
+    gene_id: string;
+    symbol: string;
+    transcript_id: string;
+    strand: number;
+    exons: { start: number; end: number }[];
+  };
   model: string;
   sdk: string;
   output: string;
@@ -101,6 +108,14 @@ export type Prediction = {
     max_abs_delta: number;
     mean_delta: number;
     native_resolution: number;
+    gene_metrics?: {
+      max_abs_delta: number;
+      mean_delta: number;
+      relative_change_percent: number | null;
+      reference_sum: number;
+      alternate_sum: number;
+      covered_bases: number;
+    };
   }[];
 };
 

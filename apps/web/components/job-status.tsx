@@ -4,6 +4,7 @@ import { useI18n } from "@/components/locale-provider";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { api, type Job, variantLabel } from "@/lib/api";
+import { AnalysisDna } from "./analysis-dna";
 import { PredictionResults } from "./prediction-results";
 import { ClinvarResults } from "./clinvar-results";
 import { GnomadResults } from "./gnomad-results";
@@ -122,6 +123,22 @@ export function JobStatus({ id }: { id: string }) {
           </button>
         </div>
       )}
+      {!job.predictions &&
+        job.status !== "failed" &&
+        (job.science_status === "pending" ||
+          job.science_status === "predicting") && (
+          <AnalysisDna
+            refBase={job.variant.ref}
+            altBase={job.variant.alt}
+            stage={
+              job.status !== "completed"
+                ? "Проверяем REF и получаем аннотацию VEP"
+                : job.science_status === "predicting"
+                  ? "Получаем предсказания AlphaGenome для REF и ALT"
+                  : "Предсказания в очереди"
+            }
+          />
+        )}
       <ResultOverview job={job} />
       <ResultAssistant
         key={

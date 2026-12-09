@@ -28,9 +28,14 @@ test("real prediction tracks are shown and assistant stays closed until requeste
   ).toBeVisible();
   await expect(page.locator(".prediction-plot")).toHaveCount(2);
   const saved = await (await request.get(`/api/v1/jobs/${job.id}`)).json();
-  expect(saved.predictions.configuration).toBe(
-    "rna-131072-cl0000047-cl0000115-v2",
-  );
+  expect(saved.predictions.configuration).toBe("rna-gene-exons-strand-v3");
+  expect(saved.predictions.target.symbol).toBe("BRAF");
+  expect(saved.predictions.target.strand).toBe(-1);
+  for (const condition of saved.predictions.conditions) {
+    expect(condition.metadata.strand).toBe("-");
+    expect(condition.gene_metrics.covered_bases).toBeGreaterThan(0);
+    expect(Number.isFinite(condition.gene_metrics.mean_delta)).toBe(true);
+  }
   expect(
     saved.predictions.conditions.every(
       (c: {

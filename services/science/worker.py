@@ -5,10 +5,43 @@ from dotenv import load_dotenv
 import psycopg
 from psycopg.types.json import Jsonb
 from alphagenome.models.v2 import dna_client
-from prediction import predict
+from prediction import predict, CONFIGURATION
+from urllib.request import Request, urlopen
+from urllib.parse import urlencode
 
 ROOT=Path(__file__).resolve().parents[2]
 load_dotenv(ROOT/'.env.science')
+
+
+def resolve_target(vep):
+    record = vep['record']
+    transcripts = [
+        t for t in record.get('transcript_consequences', [])
+        if record['most_severe_consequence'] in t.get('consequence_terms', [])
+    ]
+    genes = {t['gene_id'] for t in transcripts}
+    if len(genes) != 1:
+        return None
+    transcripts.sort(key=lambda t: (t.get('canonical') != 1, t['transcript_id']))
+    t = transcripts[0]
+    query = urlencode({'expand': 1, 'content-type': 'application/json'})
+    request = Request(
+        'https://rest.ensembl.org/lookup/id/' + t['transcript_id'] + '?' + query,
+        headers={'Accept': 'application/json'},
+    )
+    with urlopen(request, timeout=30) as response:
+        annotation = json.load(response)
+    if (annotation.get('assembly_name') != 'GRCh38'
+            or annotation.get('Parent') != t['gene_id']
+            or annotation.get('strand') != t['strand']):
+        raise ValueError('Transcript annotation mismatch')
+    return {
+        'gene_id': t['gene_id'], 'symbol': t.get('gene_symbol', t['gene_id']),
+        'transcript_id': t['transcript_id'], 'strand': t['strand'],
+        'exons': [{'start': e['start'], 'end': e['end']} for e in annotation['Exon']],
+        'source': 'Ensembl GRCh38 transcript exons',
+    }
+
 
 def main():
     key=os.getenv('ALPHA_GENOME_API_KEY')
@@ -32,13 +65,18 @@ def main():
             variant=db.execute('SELECT variants -> %s FROM uploads WHERE id=%s',(index,upload_id)).fetchone()[0]
             print('Predicting job',job_id,flush=True)
             try:
-                cached=db.execute("SELECT j.predictions FROM jobs j JOIN uploads u ON j.upload_id=u.id WHERE j.science_status='completed' AND u.created_at>now()-interval '24 hours' AND u.variants -> j.variant_index=%s AND j.predictions->>'configuration'='rna-131072-cl0000047-cl0000115-v2' LIMIT 1",(Jsonb(variant),)).fetchone()
+                cached=db.execute("SELECT j.predictions FROM jobs j JOIN uploads u ON j.upload_id=u.id WHERE j.science_status='completed' AND u.created_at>now()-interval '24 hours' AND u.variants -> j.variant_index=%s AND j.predictions->>'configuration'=%s LIMIT 1",(Jsonb(variant), CONFIGURATION)).fetchone()
                 if not cached:
                     reserved=db.execute("INSERT INTO provider_usage(provider,day,requests) VALUES ('alphagenome',(now() AT TIME ZONE 'UTC')::date,1) ON CONFLICT(provider,day) DO UPDATE SET requests=provider_usage.requests+1 WHERE provider_usage.requests<10 RETURNING requests").fetchone()
                     if reserved is None:
                         db.execute("UPDATE jobs SET science_status='failed',science_error='Дневной лимит новых предсказаний исчерпан. Повторите завтра (UTC).',science_updated_at=now() WHERE id=%s",(job_id,))
                         continue
-                result=cached[0] if cached else predict(model,variant,conditions)
+                if cached:
+                    result = cached[0]
+                else:
+                    vep = db.execute('SELECT vep FROM jobs WHERE id=%s', (job_id,)).fetchone()[0]
+                    target = resolve_target(vep)
+                    result = predict(model, variant, conditions, target)
                 db.execute("UPDATE jobs SET science_status='completed',predictions=%s,science_error=NULL,science_updated_at=now() WHERE id=%s",(Jsonb(result),job_id))
                 print('Predictions saved',job_id,flush=True)
             except Exception as error:
